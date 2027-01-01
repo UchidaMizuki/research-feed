@@ -5,7 +5,7 @@ A weekly, automatically collected list of new research items: journal articles, 
 Nothing here is curated. Each Monday a GitHub Actions job queries the sources in [`sources.toml`](sources.toml) for the past seven days and writes:
 
 - `weekly/<ISO week>.md`: the week's items, grouped by topic, journal, feed and release
-- `docs/feed.xml`: the same items as an RSS feed
+- `docs/feed.xml`: the same items as an RSS feed, published at <https://uchidamizuki.com/research-feed/feed.xml>
 - `feeds.opml`: the underlying feeds, for any feed reader
 
 Only titles, authors, venues, dates and links are stored. Abstracts are not copied.
