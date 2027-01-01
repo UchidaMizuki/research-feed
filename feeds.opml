@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+<head><title>research-feed</title></head>
+<body>
+<outline text="Journals">
+<outline type="rss" text="Economic Systems Research" xmlUrl="https://www.tandfonline.com/feed/rss/cesr20"/>
+<outline type="rss" text="Journal of Economic Structures" xmlUrl="https://link.springer.com/search.rss?facet-journal-id=40008"/>
+<outline type="rss" text="Papers in Regional Science" xmlUrl="https://rss.sciencedirect.com/publication/science/10568190"/>
+<outline type="rss" text="Spatial Economic Analysis" xmlUrl="https://www.tandfonline.com/feed/rss/rsea20"/>
+<outline type="rss" text="Journal of Regional Science" xmlUrl="https://onlinelibrary.wiley.com/feed/14679787/most-recent"/>
+<outline type="rss" text="Regional Studies" xmlUrl="https://www.tandfonline.com/feed/rss/cres20"/>
+<outline type="rss" text="Regional Science and Urban Economics" xmlUrl="https://rss.sciencedirect.com/publication/science/01660462"/>
+<outline type="rss" text="The Annals of Regional Science" xmlUrl="https://link.springer.com/search.rss?facet-journal-id=168"/>
+<outline type="rss" text="Asia-Pacific Journal of Regional Science" xmlUrl="https://link.springer.com/search.rss?facet-journal-id=41685"/>
+<outline type="rss" text="Regional Science Policy &amp; Practice" xmlUrl="https://rss.sciencedirect.com/publication/science/17577802"/>
+<outline type="rss" text="Structural Change and Economic Dynamics" xmlUrl="https://rss.sciencedirect.com/publication/science/0954349X"/>
+<outline type="rss" text="Journal of Global Economic Analysis" xmlUrl="https://jgea.org/ojs/index.php/jgea/gateway/plugin/WebFeedGatewayPlugin/rss2"/>
+<outline type="rss" text="Journal of Urban Economics" xmlUrl="https://rss.sciencedirect.com/publication/science/00941190"/>
+</outline>
+<outline text="Feeds">
+<outline type="rss" text="arXiv econ.GN + econ.EM" xmlUrl="https://rss.arxiv.org/rss/econ.GN+econ.EM"/>
+<outline type="rss" text="arXiv stat.ME + stat.CO" xmlUrl="https://rss.arxiv.org/rss/stat.ME+stat.CO"/>
+<outline type="rss" text="arXiv physics.soc-ph" xmlUrl="https://rss.arxiv.org/rss/physics.soc-ph"/>
+<outline type="rss" text="arXiv stat.AP" xmlUrl="https://rss.arxiv.org/rss/stat.AP"/>
+<outline type="rss" text="RePEc NEP Economic Geography" xmlUrl="https://nep.repec.org/rss/nep-geo.rss.xml"/>
+<outline type="rss" text="RePEc NEP Urban and Real Estate Economics" xmlUrl="https://nep.repec.org/rss/nep-ure.rss.xml"/>
+<outline type="rss" text="RePEc NEP Computational Economics" xmlUrl="https://nep.repec.org/rss/nep-cmp.rss.xml"/>
+<outline type="rss" text="R Weekly" xmlUrl="https://rweekly.org/atom.xml"/>
+<outline type="rss" text="The R Project Blog" xmlUrl="https://blog.r-project.org/index.xml"/>
+<outline type="rss" text="JuliaBloggers" xmlUrl="https://www.juliabloggers.com/feed/"/>
+</outline>
+<outline text="Releases">
+<outline type="rss" text="kaskr/RTMB" xmlUrl="https://github.com/kaskr/RTMB/releases.atom"/>
+<outline type="rss" text="ropensci/targets" xmlUrl="https://github.com/ropensci/targets/releases.atom"/>
+<outline type="rss" text="rstudio/pins-r" xmlUrl="https://github.com/rstudio/pins-r/releases.atom"/>
+<outline type="rss" text="cynkra/dm" xmlUrl="https://github.com/cynkra/dm/releases.atom"/>
+<outline type="rss" text="lrberge/fixest" xmlUrl="https://github.com/lrberge/fixest/releases.atom"/>
+<outline type="rss" text="r-spatial/sf" xmlUrl="https://github.com/r-spatial/sf/releases.atom"/>
+<outline type="rss" text="thomasp85/tidygraph" xmlUrl="https://github.com/thomasp85/tidygraph/releases.atom"/>
+<outline type="rss" text="r-lib/vctrs" xmlUrl="https://github.com/r-lib/vctrs/releases.atom"/>
+<outline type="rss" text="r-lib/rlang" xmlUrl="https://github.com/r-lib/rlang/releases.atom"/>
+<outline type="rss" text="tidyverse/dplyr" xmlUrl="https://github.com/tidyverse/dplyr/releases.atom"/>
+<outline type="rss" text="tidyverse/ggplot2" xmlUrl="https://github.com/tidyverse/ggplot2/releases.atom"/>
+<outline type="rss" text="quarto-dev/quarto-cli" xmlUrl="https://github.com/quarto-dev/quarto-cli/releases.atom"/>
+<outline type="rss" text="typst/typst" xmlUrl="https://github.com/typst/typst/releases.atom"/>
+<outline type="rss" text="posit-dev/positron" xmlUrl="https://github.com/posit-dev/positron/releases.atom"/>
+<outline type="rss" text="JuliaLang/julia" xmlUrl="https://github.com/JuliaLang/julia/releases.atom"/>
+</outline>
+</body>
+</opml>
