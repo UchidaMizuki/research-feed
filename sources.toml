@@ -8,15 +8,16 @@
 #   [[releases]]  GitHub repositories whose releases are listed
 #   [[pages]]     no feed exists; listed for people, not collected
 #
-# URLs and OpenAlex ids were checked on 2027-01-01. Publisher feeds (Taylor & Francis, Springer,
+# URLs and OpenAlex ids were checked on 2027-01-01 (JuliaBloggers was dropped: it refuses GitHub Actions). Publisher feeds (Taylor & Francis, Springer,
 # Elsevier) refuse automated requests, which is why journals are collected through OpenAlex.
 
 citations = ["W7140871452"] # doi:10.1186/s40008-026-00373-w (Journal of Economic Structures, 2026)
+max_per_topic = 15         # most relevant matches kept per topic each week
 
 # --- Topics ---------------------------------------------------------------
-# Each topic is a list of OpenAlex search terms, joined with OR. A term may combine words:
-# '"high-speed rail" population' means both must appear. The same terms filter the
-# [[feeds]] marked filter = true.
+# Each topic is a list of search terms, joined with OR. A term may combine words:
+# '"high-speed rail" population' means both must appear, as whole words, in the title or
+# abstract. The same terms filter the [[feeds]] marked filter = true.
 #
 # status: "active" and "warm" are collected (in file order); "dormant" is kept but not collected.
 # To follow new interests, change a status or the terms. No code changes are needed.
@@ -25,13 +26,13 @@ citations = ["W7140871452"] # doi:10.1186/s40008-026-00373-w (Journal of Economi
 id = "regional-io-construction"
 name = "Regional input-output table construction"
 status = "active"
-terms = ['"regional input-output"', '"location quotient"', '"non-survey"', '"cross-hauling"', '"regionalization" "input-output"']
+terms = ['"regional input-output"', '"location quotient" "input-output"', '"non-survey" "input-output"', '"cross-hauling"', '"regionalization" "input-output"']
 
 [[topics]]
 id = "io-structure-networks"
 name = "Input-output structure, production chains and network layouts"
 status = "active"
-terms = ['"trophic level"', '"average propagation length"', 'upstreamness', '"input-output network"', '"production network"']
+terms = ['"trophic" "input-output"', '"average propagation length"', 'upstreamness', '"input-output network"', '"production network" "input-output"']
 
 [[topics]]
 id = "interregional-trade"
@@ -61,7 +62,7 @@ terms = ['"population projection"', '"Hamilton-Perry"', '"cohort change ratio"',
 id = "robust-outliers"
 name = "Robust outlier detection"
 status = "warm"
-terms = ['"outlier detection"', '"generalized ESD"', '"median absolute deviation"', '"robust scale"']
+terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"median absolute deviation"', '"robust scale estimator"']
 
 [[topics]]
 id = "spatial-cge"
@@ -262,9 +263,6 @@ url = "https://rweekly.org/atom.xml"
 name = "The R Project Blog"
 url = "https://blog.r-project.org/index.xml"
 
-[[feeds]]
-name = "JuliaBloggers"
-url = "https://www.juliabloggers.com/feed/"
 
 # --- Releases -------------------------------------------------------------
 

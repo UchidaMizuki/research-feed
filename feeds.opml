@@ -27,7 +27,6 @@
 <outline type="rss" text="RePEc NEP Computational Economics" xmlUrl="https://nep.repec.org/rss/nep-cmp.rss.xml"/>
 <outline type="rss" text="R Weekly" xmlUrl="https://rweekly.org/atom.xml"/>
 <outline type="rss" text="The R Project Blog" xmlUrl="https://blog.r-project.org/index.xml"/>
-<outline type="rss" text="JuliaBloggers" xmlUrl="https://www.juliabloggers.com/feed/"/>
 </outline>
 <outline text="Releases">
 <outline type="rss" text="kaskr/RTMB" xmlUrl="https://github.com/kaskr/RTMB/releases.atom"/>

@@ -23,7 +23,7 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = Path(__file__).parent
 REPO = "https://github.com/UchidaMizuki/research-feed"
 SKIP_TYPES = {"paratext", "erratum", "retraction", "editorial"}
-TRUNCATED = []  # OpenAlex queries with more results than one page
+TRUNCATED = []  # topics with more matches than max_per_topic
 
 
 def get(url, headers=None):
@@ -52,27 +52,40 @@ def parts(term):
 
 
 def matches(text, terms):
-    """True if every part of at least one term occurs in text."""
-    return any(all(p in text for p in parts(term)) for term in terms)
+    """True if every part of at least one term occurs in text as whole words."""
+    text = re.sub(r"[\u2010-\u2015]", "-", text.lower())
+    return any(all(re.search(rf"\b{re.escape(p)}\b", text) for p in parts(term)) for term in terms)
+
+
+def abstract(work):
+    """Rebuild an abstract from OpenAlex's inverted index (used only for matching, never stored)."""
+    index = work.get("abstract_inverted_index") or {}
+    words = sorted((i, w) for w, positions in index.items() for i in positions)
+    return " ".join(w for _, w in words)
 
 
 # --- sources ---------------------------------------------------------------
 
-def openalex(since, filter_=None, query=None):
+def openalex(since, filter_=None, terms=None, limit=None):
+    """Works published since `since`. With `terms`, OpenAlex's relevance-ranked search is
+    re-checked locally so that only works whose title or abstract contains a term are kept."""
     filters = [f"from_publication_date:{since}"] + ([filter_] if filter_ else [])
     params = {
         "filter": ",".join(filters),
         "per-page": "100",
-        "select": "id,doi,title,publication_date,type,authorships,primary_location",
+        "select": "id,doi,title,publication_date,type,authorships,primary_location"
+        + (",abstract_inverted_index" if terms else ""),
     }
-    if query:
-        params["search"] = query
+    if terms:
+        params["search"] = " OR ".join(f"({term})" for term in terms)
     data = json.loads(get("https://api.openalex.org/works?" + urllib.parse.urlencode(params)))
-    if data["meta"]["count"] > len(data["results"]):
-        TRUNCATED.append(f"{query or filter_}: {len(data['results'])} of {data['meta']['count']}")
-    for work in data["results"]:
-        if work.get("type") in SKIP_TYPES or not work.get("title"):
-            continue
+    works = [w for w in data["results"] if w.get("type") not in SKIP_TYPES and w.get("title")]
+    if terms:
+        works = [w for w in works if matches(f"{w['title']} {abstract(w)}", terms)]
+    if limit and len(works) > limit:
+        TRUNCATED.append(f"{params.get('search', filter_)}: {limit} of {len(works)}+")
+        works = works[:limit]
+    for work in works:
         source = (work.get("primary_location") or {}).get("source") or {}
         yield {
             "title": work["title"],
@@ -153,9 +166,9 @@ def collect():
     if sources.get("citations"):
         cites = "cites:" + "|".join(sources["citations"])
         tasks.append(("Citations", "citations", lambda: openalex(since, cites)))
+    limit = sources.get("max_per_topic", 20)
     for t in topics:
-        query = " OR ".join(f"({term})" for term in t["terms"])
-        tasks.append((t["name"], t["id"], lambda query=query: openalex(since, query=query)))
+        tasks.append((t["name"], t["id"], lambda t=t: openalex(since, terms=t["terms"], limit=limit)))
     for a in sources.get("authors", []):
         tasks.append(("Authors", a["name"], lambda a=a: openalex(since, f"author.id:{a['openalex']}")))
     for j in sources.get("journals", []):
@@ -182,7 +195,7 @@ def collect():
     if failed:
         lines += ["## Failed sources", ""] + [f"- {f}" for f in failed] + [""]
     if TRUNCATED:
-        lines += ["## Truncated queries", "", "Narrow these terms:", ""] + [f"- {q}" for q in TRUNCATED] + [""]
+        lines += ["## Truncated topics", "", "More matches than max_per_topic; the most relevant were kept:", ""] + [f"- {q}" for q in TRUNCATED] + [""]
     (ROOT / "weekly").mkdir(exist_ok=True)
     (ROOT / "weekly" / f"{week}.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -202,6 +215,7 @@ def collect():
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "feed.xml").write_text(rss, encoding="utf-8")
     print(f"{week}: {sum(map(len, sections.values()))} items, {len(failed)} failed sources")
+    Path(os.environ.get("GITHUB_OUTPUT", os.devnull)).open("a").write(f"week={week}\n")
 
 
 def opml():

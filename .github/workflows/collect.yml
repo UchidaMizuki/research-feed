@@ -13,7 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: python3 collect.py
+      - id: collect
+        run: python3 collect.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: python3 collect.py opml
@@ -21,5 +22,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add weekly docs feeds.opml
-          git diff --cached --quiet || git commit -m "Collect $(date -u +%G-W%V)"
+          git diff --cached --quiet || git commit -m "Collect ${{ steps.collect.outputs.week }}"
           git push
