@@ -17,6 +17,7 @@ Only titles, authors, venues, dates and links are stored. Abstracts are not copi
 - **Journals:** collected through OpenAlex by source id, because many publisher feeds refuse automated requests.
 - **Feeds:** RSS and Atom (arXiv, RePEc NEP, R and Julia community feeds).
 - **Releases:** GitHub releases of selected repositories.
+- **Seeds:** published works that define relevance. OpenAlex items are ranked by how many seeds they cite and how many references they share with the seeds.
 - **Pages:** release calendars that offer no feed are listed in `sources.toml` for reference and are not collected.
 
 Topics and sources are meant to change. Edit `sources.toml`; no code changes are needed.

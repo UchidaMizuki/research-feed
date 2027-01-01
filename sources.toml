@@ -3,6 +3,7 @@
 #   citations     new works that cite these OpenAlex works
 #   [[topics]]    OpenAlex searches; their terms also filter the [[feeds]] marked filter = true
 #   [[authors]]   new works by these OpenAlex authors
+#   seeds         published works used to rank new items by citation links
 #   [[journals]]  new articles in these journals, through OpenAlex
 #   [[feeds]]     RSS/Atom (RSS 1.0, RSS 2.0 and Atom are all read)
 #   [[releases]]  GitHub repositories whose releases are listed
@@ -13,6 +14,44 @@
 
 citations = ["W7140871452"] # doi:10.1186/s40008-026-00373-w (Journal of Economic Structures, 2026)
 max_per_topic = 15         # most relevant matches kept per topic each week
+
+# --- Seeds ----------------------------------------------------------------
+# Published works that define what "relevant" means. Each new OpenAlex item gets 3 points per
+# seed it cites and 1 point per reference it shares with the seeds; items are sorted by that
+# score and the top `highlights` are listed first. Add the DOIs of papers you save from the
+# feed to teach it what you read (see AGENTS.md, "Grow the seeds").
+
+highlights = 10
+seeds = [
+  "10.1186/s40008-026-00373-w",       # Uchida 2026, LQ methods by regression
+  "10.15672/hujms.1866130",           # Bayesian-smoothed location quotients
+  "10.1080/00343409512331349173",     # Flegg et al. 1995, appropriate use of LQs
+  "10.1080/00343400050085675",        # Flegg & Webber 2000, the FLQ formula
+  "10.1007/978-981-13-1507-7_13",     # Flegg & Tohmo 2018, review of non-survey methods
+  "10.1177/0160017612446371",         # Flegg & Tohmo 2013, comment on cross-hauling
+  "10.1007/s00168-023-01211-8",       # Kwon et al. 2024, the KFLQ method
+  "10.1080/17421772.2020.1729996",    # Pereira-Lopez et al. 2020, 2D-LQ
+  "10.1111/pirs.12541",               # Lahr et al. 2020, RPC estimates
+  "10.1080/00343404.2017.1286009",    # Boero et al. 2018, regional IO and trade flows
+  "10.1007/978-981-97-9041-8_5",      # gravity-RAS interregional trade
+  "10.1080/17421772.2018.1506151",    # Fujimoto 2019, cross-hauling in regionalization
+  "10.1080/09535314.2022.2068407",    # Itoh 2022, interregional IO with Eaton-Kortum
+  "10.1080/09535310701698613",        # Lenzen et al. 2007, the GRAS method
+  "10.1111/j.1435-5957.2010.00345.x", # Temurshoev & Timmer 2011, joint SUT estimation
+  "10.1111/pirs.12625",               # Valderas-Jaramillo et al. 2021, nD-GRAS
+  "10.1177/0160017607305366",         # Dietzenbacher & Romero 2007, average propagation lengths
+  "10.1257/aer.102.3.412",            # Antras et al. 2012, upstreamness
+  "10.1016/j.physa.2019.121178",      # Xu & Liang 2019, input-output networks
+  "10.3390/su132112239",              # Chong et al. 2021, IO Sankey diagrams
+  "10.1109/icde.2017.100",            # Coscia & Neffke 2017, network backboning
+  "10.1198/jasa.2011.tm11181",        # Efron 2011, Tweedie's formula
+  "10.1016/j.ejor.2015.08.042",       # Barabesi et al. 2016, Tweedie models for trade data
+  "10.2307/2335910",                  # Laird 1978, empirical Bayes for contingency tables
+  "10.1016/j.tra.2024.104187",        # high-speed rail and population change in Japan
+  "10.3389/fenvs.2022.987396",        # industrial diversification and regional resilience
+  "10.1080/00343400601120296",        # Frenken et al. 2007, related variety
+  "10.1093/qje/qju016",               # Allen & Arkolakis 2014, topography of the spatial economy
+]
 
 # --- Topics ---------------------------------------------------------------
 # Each topic is a list of search terms, joined with OR. A term may combine words:

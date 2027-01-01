@@ -12,7 +12,9 @@ import json
 import os
 import re
 import sys
+import time
 import tomllib
+import urllib.error
 import urllib.parse
 import urllib.request
 from email.utils import format_datetime, parsedate_to_datetime
@@ -24,12 +26,19 @@ ROOT = Path(__file__).parent
 REPO = "https://github.com/UchidaMizuki/research-feed"
 KEEP_TYPES = {"article", "preprint", "review", "book-chapter", "book", "report", "dissertation"}
 TRUNCATED = []  # topics with more matches than max_per_topic
+SEEDS, SEED_REFS = set(), set()  # OpenAlex ids of the seed works, and of the works they cite
 
 
-def get(url, headers=None):
+def get(url, headers=None, tries=4):
     request = urllib.request.Request(url, headers={"User-Agent": f"research-feed ({REPO})", **(headers or {})})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:  # back off on rate limits and server errors
+            if error.code not in (429, 500, 502, 503) or attempt == tries - 1:
+                raise
+            time.sleep(2 ** (attempt + 1))
 
 
 def parse_date(text):
@@ -73,7 +82,7 @@ def openalex(since, filter_=None, terms=None, limit=None):
     params = {
         "filter": ",".join(filters),
         "per-page": "100",
-        "select": "id,doi,title,publication_date,type,authorships,primary_location"
+        "select": "id,doi,title,publication_date,type,authorships,primary_location,referenced_works"
         + (",abstract_inverted_index" if terms else ""),
     }
     if terms:
@@ -93,7 +102,23 @@ def openalex(since, filter_=None, terms=None, limit=None):
             "date": work.get("publication_date"),
             "authors": [a["author"]["display_name"] for a in work.get("authorships", [])],
             "venue": source.get("display_name") or "",
+            **score(work.get("referenced_works") or []),
         }
+
+
+def load_seeds(dois):
+    """Look up the seed works and everything they cite, 50 DOIs per request."""
+    for i in range(0, len(dois), 50):
+        params = {"filter": "doi:" + "|".join(dois[i:i + 50]), "per-page": "50", "select": "id,referenced_works"}
+        for work in json.loads(get("https://api.openalex.org/works?" + urllib.parse.urlencode(params)))["results"]:
+            SEEDS.add(work["id"])
+            SEED_REFS.update(work.get("referenced_works") or [])
+
+
+def score(references):
+    """3 points per seed cited, 1 per reference shared with the seeds."""
+    cited, shared = len(SEEDS.intersection(references)), len(SEED_REFS.intersection(references))
+    return {"score": 3 * cited + shared, "cited": cited, "shared": shared}
 
 
 def local(tag):
@@ -119,6 +144,7 @@ def feed(url, since, terms=None):
         if terms is not None and not matches(text, terms):
             continue
         yield {
+            "score": 0,
             "title": re.sub(r"\s+", " ", fields.get("title", "")),
             "link": fields.get("link") or fields.get("id", ""),
             "date": date.isoformat() if date else None,
@@ -134,7 +160,7 @@ def releases(repo, since):
         date = (release.get("published_at") or "")[:10]
         if release.get("draft") or release.get("prerelease") or date < since:
             continue
-        yield {"title": f"{repo} {release['tag_name']}", "link": release["html_url"], "date": date, "authors": [], "venue": ""}
+        yield {"title": f"{repo} {release['tag_name']}", "link": release["html_url"], "date": date, "authors": [], "venue": "", "score": 0}
 
 
 # --- output ----------------------------------------------------------------
@@ -153,7 +179,13 @@ def line(item):
     who = ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
     parts = [p for p in (who, f"*{item['venue']}*" if item["venue"] else "", item["date"] or "") if p]
     title = item["title"].replace("[", "(").replace("]", ")")
-    return f"- [{title}]({item['link']})" + (" — " + ", ".join(parts) if parts else "")
+    return f"- [{title}]({item['link']})" + (" — " + ", ".join(parts) if parts else "") + (f" · {reason(item)}" if item["score"] else "")
+
+
+def reason(item):
+    why = [f"cites {item['cited']} seed{'s' * (item['cited'] > 1)}"] if item["cited"] else []
+    why += [f"{item['shared']} shared reference{'s' * (item['shared'] > 1)}"] if item["shared"] else []
+    return f"score {item['score']} ({', '.join(why)})"
 
 
 def collect():
@@ -182,6 +214,10 @@ def collect():
             tasks.append(("Releases", repo, lambda repo=repo: releases(repo, since)))
 
     seen, sections, failed = seen_links(week), {}, []
+    try:
+        load_seeds(sources.get("seeds", []))
+    except Exception as error:
+        failed.append(f"seeds: {type(error).__name__}: {error}")
     for section, label, thunk in tasks:
         try:
             for item in thunk():
@@ -190,8 +226,14 @@ def collect():
                     sections.setdefault(section, []).append(item)
         except Exception as error:  # one broken source must not stop the run
             failed.append(f"{label}: {type(error).__name__}: {error}")
+    for items in sections.values():
+        items.sort(key=lambda i: -i["score"])  # stable: ties keep the source's order
+    top = sorted((i for xs in sections.values() for i in xs if i["score"]), key=lambda i: -i["score"])
+    highlights = top[: sources.get("highlights", 10)]
 
     lines = [f"# {week}", "", f"Items published from {since} to {today}. Collected automatically; not curated.", ""]
+    if highlights:
+        lines += ["## Most related to the seeds", ""] + [line(i) for i in highlights] + [""]
     for section, items in sections.items():
         lines += [f"## {section}", ""] + [line(i) for i in items] + [""]
     if failed:
@@ -216,7 +258,8 @@ def collect():
     )
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "feed.xml").write_text(rss, encoding="utf-8")
-    (ROOT / "docs" / "index.html").write_text(page(week, since, today, sections), encoding="utf-8")
+    shown = {"Most related to the seeds": highlights, **sections} if highlights else sections
+    (ROOT / "docs" / "index.html").write_text(page(week, since, today, shown), encoding="utf-8")
     print(f"{week}: {sum(map(len, sections.values()))} items, {len(failed)} failed sources")
     Path(os.environ.get("GITHUB_OUTPUT", os.devnull)).open("a").write(f"week={week}\n")
 
@@ -224,7 +267,7 @@ def collect():
 def page(week, since, today, sections):
     """A single static HTML page: this week's items and links to earlier weeks."""
     def entry(i):
-        meta = ", ".join(p for p in (", ".join(i["authors"][:3]) + (" et al." if len(i["authors"]) > 3 else ""), i["venue"], i["date"] or "") if p)
+        meta = ", ".join(p for p in (", ".join(i["authors"][:3]) + (" et al." if len(i["authors"]) > 3 else ""), i["venue"], i["date"] or "", reason(i) if i["score"] else "") if p)
         return f'<li><a href={quoteattr(i["link"])}>{escape(i["title"])}</a><br><small>{escape(meta)}</small></li>'
     body = "".join(f"<h2>{escape(s)}</h2><ul>{''.join(entry(i) for i in xs)}</ul>" for s, xs in sections.items())
     weeks = sorted((p.stem for p in (ROOT / "weekly").glob("*.md")), reverse=True)
