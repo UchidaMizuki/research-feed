@@ -13,7 +13,7 @@ Rules for people and AI agents who adapt this repository or read its output.
 2. Replace the topics, journals, feeds and repositories in `sources.toml` with your own.
 3. Change `REPO` at the top of `collect.py` to your repository URL (it is used in the User-Agent and RSS link).
 4. Run the **collect** workflow once from the Actions tab (**Run workflow**) and check `weekly/`.
-5. Optional: enable GitHub Pages from the `docs/` folder to publish `docs/feed.xml` as an RSS feed.
+5. Optional: enable GitHub Pages from the `docs/` folder (branch `main`) to publish the weekly page `docs/index.html` and the RSS feed `docs/feed.xml`.
 
 No secrets or API keys are needed. The workflow uses the built-in `GITHUB_TOKEN`.
 

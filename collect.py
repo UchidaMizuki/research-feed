@@ -216,8 +216,27 @@ def collect():
     )
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "feed.xml").write_text(rss, encoding="utf-8")
+    (ROOT / "docs" / "index.html").write_text(page(week, since, today, sections), encoding="utf-8")
     print(f"{week}: {sum(map(len, sections.values()))} items, {len(failed)} failed sources")
     Path(os.environ.get("GITHUB_OUTPUT", os.devnull)).open("a").write(f"week={week}\n")
+
+
+def page(week, since, today, sections):
+    """A single static HTML page: this week's items and links to earlier weeks."""
+    def entry(i):
+        meta = ", ".join(p for p in (", ".join(i["authors"][:3]) + (" et al." if len(i["authors"]) > 3 else ""), i["venue"], i["date"] or "") if p)
+        return f'<li><a href={quoteattr(i["link"])}>{escape(i["title"])}</a><br><small>{escape(meta)}</small></li>'
+    body = "".join(f"<h2>{escape(s)}</h2><ul>{''.join(entry(i) for i in xs)}</ul>" for s, xs in sections.items())
+    weeks = sorted((p.stem for p in (ROOT / "weekly").glob("*.md")), reverse=True)
+    archive = " · ".join(f'<a href="{REPO}/blob/main/weekly/{w}.md">{w}</a>' for w in weeks)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>research-feed {week}</title><link rel="alternate" type="application/rss+xml" href="feed.xml">
+<style>body{{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}}li{{margin:.5rem 0}}small{{color:#666}}</style>
+</head><body><h1>research-feed {week}</h1>
+<p>Items published from {since} to {today}. Collected automatically; not curated. <a href="feed.xml">RSS</a> · <a href="{REPO}">Source</a></p>
+{body}<h2>Earlier weeks</h2><p>{archive}</p></body></html>
+"""
 
 
 def opml():
