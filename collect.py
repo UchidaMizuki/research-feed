@@ -284,20 +284,8 @@ def page(week, since, today, sections):
 <style>body{{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}}li{{margin:.5rem 0}}small{{color:#666}}</style>
 </head><body><h1>research-feed {week}</h1>
 <p>Items published from {since} to {today} and not listed in earlier weeks. Collected automatically; not curated. <a href="feed.xml">RSS</a> · <a href="{REPO}">Source</a></p>
-{body}{metrics_note()}<h2>Earlier weeks</h2><p>{archive}</p></body></html>
+{body}<h2>Earlier weeks</h2><p>{archive}</p></body></html>
 """
-
-
-def metrics_note():
-    """One line on the page from the last row of metrics.csv, if there is one."""
-    path = ROOT / "metrics.csv"
-    rows = path.read_text(encoding="utf-8").splitlines()[1:] if path.exists() else []
-    if not rows:
-        return ""
-    month, shown, hits, recent, listed = rows[-1].split(",")
-    return (f'<h2>How well it works</h2><p>{month}: {hits} of {shown} top items were saved to the maintainer\'s library; '
-            f'{listed} of {recent} recent papers they saved had been listed here first. '
-            f'<a href="{REPO}/blob/main/metrics.csv">All months</a></p>')
 
 
 def opml():
@@ -316,55 +304,5 @@ def opml():
     (ROOT / "feeds.opml").write_text("\n".join(lines), encoding="utf-8")
 
 
-def weekly_dois():
-    """For each weekly file: the Monday it was published, its top DOIs and all its DOIs."""
-    out = []
-    for path in sorted((ROOT / "weekly").glob("*.md")):
-        year, week = map(int, path.stem.split("-W"))
-        text = path.read_text(encoding="utf-8")
-        top = text.split("## Most related to the seeds", 1)[1].split("\n## ", 1)[0] if "## Most related" in text else ""
-        dois = lambda t: {m.lower() for m in re.findall(r"\]\(https://doi\.org/(\S+?)\)", t)}
-        out.append((dt.date.fromisocalendar(year, week, 1) + dt.timedelta(days=7), dois(top), dois(text)))
-    return out
-
-
-def metrics(saved_csv, month=None):
-    """Append one row to metrics.csv from a private list of saved papers (doi,added[,published]).
-
-    top_saved/top_shown: top items of the month's weekly files (not already saved) that were saved later.
-    recent_listed/recent_saved: papers saved in the month within 60 days of publication that a weekly
-    file listed before they were saved. Only counts are written; the input file is never committed.
-    """
-    import csv
-    today = dt.date.today()
-    month = month or (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
-    saved = {}
-    with open(saved_csv, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            doi = row["doi"].lower().removeprefix("https://doi.org/").strip()
-            if doi:
-                saved[doi] = (dt.date.fromisoformat(row["added"][:10]), parse_date(row.get("published")))
-    weeks = weekly_dois()
-    shown = {}  # top DOI -> first Monday it was listed, for weekly files published in the month
-    for published, top, _ in weeks:
-        if published.strftime("%Y-%m") == month:
-            for doi in top:
-                shown.setdefault(doi, published)
-    shown = {d: f for d, f in shown.items() if not (d in saved and saved[d][0] < f)}  # drop papers saved before listing
-    hits = sum(doi in saved for doi in shown)
-    recent = {d: (a, p) for d, (a, p) in saved.items() if a.strftime("%Y-%m") == month and p and 0 <= (a - p).days <= 60}
-    listed = sum(any(doi in alldois and published <= added for published, _, alldois in weeks)
-                 for doi, (added, _) in recent.items())
-    path = ROOT / "metrics.csv"
-    rows = path.read_text(encoding="utf-8").splitlines()[1:] if path.exists() else []
-    rows = [r for r in rows if not r.startswith(month + ",")]
-    rows.append(f"{month},{len(shown)},{hits},{len(recent)},{listed}")
-    path.write_text("\n".join(["month,top_shown,top_saved,recent_saved,recent_listed", *sorted(rows)]) + "\n", encoding="utf-8")
-    print(rows[-1] if rows else "")
-
-
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["metrics"]:
-        metrics(*sys.argv[2:4])
-    else:
-        opml() if sys.argv[1:] == ["opml"] else collect()
+    opml() if sys.argv[1:] == ["opml"] else collect()
