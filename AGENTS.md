@@ -21,7 +21,7 @@ No secrets or API keys are needed. The workflow uses the built-in `GITHUB_TOKEN`
 
 All changes go in `sources.toml`; `collect.py` should not need editing.
 
-- **Add a topic:** add a `[[topics]]` block with an `id`, a `name`, a `status` and a list of `terms`. Terms are joined with OR; a term with several parts needs all of them, as whole words in the title or abstract. Each topic keeps its `max_per_topic` most relevant matches a week; `## Truncated topics` in the weekly file shows which topics hit that limit and may need narrower terms.
+- **Add a topic:** add a `[[topics]]` block with an `id`, a `name`, a `status` and a list of `terms`. Terms are joined with OR; a term with several parts needs all of them in the title or abstract, each matching the start of a word (so `estimat` finds estimate and estimation). Each topic keeps its `max_per_topic` most relevant matches a week; `## Truncated topics` in the weekly file shows which topics hit that limit and may need narrower terms.
 - **Pause or resume a topic:** set `status` to `dormant` (kept, not collected), `warm` or `active` (both collected).
 - **Follow citations or authors:** add OpenAlex work ids to `citations`, or an `[[authors]]` block with an OpenAlex author id from `https://api.openalex.org/authors?search=<name>`. Check that the id is the author's main profile; OpenAlex sometimes splits one person into several ids.
 - **Add a journal:** find its OpenAlex source id at `https://api.openalex.org/sources/issn:<ISSN>` and add a `[[journals]]` block. Add `feed` only if you want it in `feeds.opml`.

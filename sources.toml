@@ -16,8 +16,8 @@ max_per_topic = 15         # most relevant matches kept per topic each week
 
 # --- Topics ---------------------------------------------------------------
 # Each topic is a list of search terms, joined with OR. A term may combine words:
-# '"high-speed rail" population' means both must appear, as whole words, in the title or
-# abstract. The same terms filter the [[feeds]] marked filter = true.
+# '"high-speed rail" population' means both must appear in the title or abstract. A part
+# matches the start of a word, so "quotient" also finds "quotients". The same terms filter the [[feeds]] marked filter = true.
 #
 # status: "active" and "warm" are collected (in file order); "dormant" is kept but not collected.
 # To follow new interests, change a status or the terms. No code changes are needed.
@@ -26,55 +26,55 @@ max_per_topic = 15         # most relevant matches kept per topic each week
 id = "regional-io-construction"
 name = "Regional input-output table construction"
 status = "active"
-terms = ['"regional input-output"', '"location quotient" "input-output"', '"non-survey" "input-output"', '"cross-hauling"', '"regionalization" "input-output"']
+terms = ['"regional input-output"', '"location quotient" "input-output"', '"location quotient" estimat', 'FLQ', '"non-survey" "input-output"', 'nonsurvey', '"regional purchase coefficient"', '"cross-hauling"', 'regionaliz "input-output"']
 
 [[topics]]
 id = "io-structure-networks"
 name = "Input-output structure, production chains and network layouts"
 status = "active"
-terms = ['"trophic" "input-output"', '"average propagation length"', 'upstreamness', '"input-output network"', '"production network" "input-output"']
+terms = ['trophic "input-output"', '"average propagation length"', 'upstreamness', 'downstreamness', '"input-output network"', '"production network" "input-output"', '"production chain" "input-output"', '"network backbon"', 'Sankey "input-output"', 'triangulation "input-output"', 'skyline "input-output"']
 
 [[topics]]
 id = "interregional-trade"
 name = "Interregional trade and multiregional input-output estimation"
 status = "active"
-terms = ['"interregional trade"', '"multiregional input-output"', '"interregional input-output"', '"gravity-RAS"', '"trade flow estimation"']
+terms = ['"interregional trade"', '"multiregional input-output"', '"interregional input-output"', '"gravity-RAS"', '"trade flow estimation"', 'interregional "commodity flow"']
 
 [[topics]]
 id = "matrix-balancing-sam"
 name = "Matrix balancing, table updating and social accounting matrices"
 status = "active"
-terms = ['"RAS method"', '"GRAS method"', '"iterative proportional fitting"', '"matrix balancing"', '"social accounting matrix"', '"supply and use tables"']
+terms = ['"RAS method"', 'RAS "input-output"', '"GRAS method"', 'biproportional', '"iterative proportional fitting"', '"matrix balancing"', '"social accounting matri"', '"supply and use table"']
 
 [[topics]]
 id = "empirical-bayes-small-area"
 name = "Empirical Bayes, Tweedie models and small area estimation"
 status = "active"
-terms = ['"empirical Bayes"', '"small area estimation"', '"Tweedie distribution"', '"Tweedie formula"', '"Poisson-gamma"']
+terms = ['"empirical Bayes"', '"small area estimation"', 'Tweedie', '"James-Stein"', '"Poisson-gamma"', '"sparse contingency table"']
 
 [[topics]]
 id = "small-area-population"
 name = "Small-area population and employment projection"
 status = "active"
-terms = ['"population projection"', '"Hamilton-Perry"', '"cohort change ratio"', '"internal migration"', '"employment projection"']
+terms = ['"population projection"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration"', '"interregional migration"', 'migration "Markov chain"', '"employment projection"']
 
 [[topics]]
 id = "robust-outliers"
 name = "Robust outlier detection"
 status = "warm"
-terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"median absolute deviation"', '"robust scale estimator"']
+terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"median absolute deviation"', '"robust scale estimator"', '"false discovery rate" outlier']
 
 [[topics]]
 id = "spatial-cge"
 name = "Spatial CGE and quantitative spatial economics"
 status = "warm"
-terms = ['"spatial computable general equilibrium"', '"quantitative spatial economics"', '"structural gravity"']
+terms = ['"spatial computable general equilibrium"', '"quantitative spatial economics"', '"structural gravity"', '"new economic geography"', '"Eaton-Kortum"', 'iceberg "transport cost"']
 
 [[topics]]
 id = "regional-diversity-resilience"
 name = "Regional economic diversity and resilience"
 status = "warm"
-terms = ['"industrial diversification"', '"related variety"', '"regional resilience"', '"regional economic instability"', '"industrial portfolio"']
+terms = ['"industrial diversification"', '"related variety"', '"regional resilience"', '"regional economic instability"', '"regional economic diversity"', '"employment instability"', '"industrial portfolio"']
 
 [[topics]]
 id = "transport-causal-effects"

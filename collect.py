@@ -52,9 +52,9 @@ def parts(term):
 
 
 def matches(text, terms):
-    """True if every part of at least one term occurs in text as whole words."""
+    """True if every part of at least one term starts a word in text ("quotient" also matches "quotients")."""
     text = re.sub(r"[\u2010-\u2015]", "-", text.lower())
-    return any(all(re.search(rf"\b{re.escape(p)}\b", text) for p in parts(term)) for term in terms)
+    return any(all(re.search(rf"\b{re.escape(p)}", text) for p in parts(term)) for term in terms)
 
 
 def abstract(work):
