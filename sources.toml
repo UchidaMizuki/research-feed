@@ -342,6 +342,10 @@ name = "e-Stat: Extended Input-Output Tables (METI)"
 url = "https://www.e-stat.go.jp/release-calendar/statistics/00550425"
 
 [[pages]]
+name = "e-Stat: 2025 Population Census (MIC)"
+url = "https://www.e-stat.go.jp/release-calendar/statistics/00200521"
+
+[[pages]]
 name = "e-Stat: Economic Structure Survey"
 url = "https://www.e-stat.go.jp/release-calendar/statistics/00200555"
 
