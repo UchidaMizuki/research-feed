@@ -22,7 +22,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = Path(__file__).parent
 REPO = "https://github.com/UchidaMizuki/research-feed"
-SKIP_TYPES = {"paratext", "erratum", "retraction", "editorial"}
+KEEP_TYPES = {"article", "preprint", "review", "book-chapter", "book", "report", "dissertation"}
 TRUNCATED = []  # topics with more matches than max_per_topic
 
 
@@ -79,7 +79,7 @@ def openalex(since, filter_=None, terms=None, limit=None):
     if terms:
         params["search"] = " OR ".join(f"({term})" for term in terms)
     data = json.loads(get("https://api.openalex.org/works?" + urllib.parse.urlencode(params)))
-    works = [w for w in data["results"] if w.get("type") not in SKIP_TYPES and w.get("title")]
+    works = [w for w in data["results"] if w.get("type") in KEEP_TYPES and w.get("title")]
     if terms:
         works = [w for w in works if matches(f"{w['title']} {abstract(w)}", terms)]
     if limit and len(works) > limit:

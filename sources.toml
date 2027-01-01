@@ -44,7 +44,7 @@ terms = ['"interregional trade"', '"multiregional input-output"', '"interregiona
 id = "matrix-balancing-sam"
 name = "Matrix balancing, table updating and social accounting matrices"
 status = "active"
-terms = ['"RAS method"', 'GRAS', '"iterative proportional fitting"', '"matrix balancing"', '"social accounting matrix"', '"supply and use tables"']
+terms = ['"RAS method"', '"GRAS method"', '"iterative proportional fitting"', '"matrix balancing"', '"social accounting matrix"', '"supply and use tables"']
 
 [[topics]]
 id = "empirical-bayes-small-area"
