@@ -29,7 +29,7 @@ TRUNCATED = []  # sources with more new matches than max_per_topic, or more than
 SEEDS, SEED_REFS = set(), set()  # OpenAlex ids of the seed works, and of the works they cite
 
 
-def get(url, headers=None, tries=4):
+def get(url, headers=None, tries=6):
     request = urllib.request.Request(url, headers={"User-Agent": f"research-feed ({REPO})", **(headers or {})})
     for attempt in range(tries):
         try:
@@ -38,7 +38,8 @@ def get(url, headers=None, tries=4):
         except urllib.error.HTTPError as error:  # back off on rate limits and server errors
             if error.code not in (429, 500, 502, 503) or attempt == tries - 1:
                 raise
-            time.sleep(2 ** (attempt + 1))
+            wait = error.headers.get("Retry-After", "")
+            time.sleep(min(int(wait), 120) if wait.isdigit() else 2 ** (attempt + 1))
 
 
 def parse_date(text):
@@ -87,6 +88,7 @@ def openalex(since, filter_=None, terms=None):
     }
     if terms:
         params["search"] = " OR ".join(f"({term})" for term in terms)
+    time.sleep(1)  # stay well under OpenAlex's rate limit
     data = json.loads(get("https://api.openalex.org/works?" + urllib.parse.urlencode(params)))
     works = [w for w in data["results"] if w.get("type") in KEEP_TYPES and w.get("title")]
     if terms:
