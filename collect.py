@@ -25,7 +25,7 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = Path(__file__).parent
 REPO = "https://github.com/UchidaMizuki/research-feed"
 KEEP_TYPES = {"article", "preprint", "review", "book-chapter", "book", "report", "dissertation"}
-TRUNCATED = []  # topics with more matches than max_per_topic
+TRUNCATED = []  # sources with more new matches than max_per_topic, or more than one page
 SEEDS, SEED_REFS = set(), set()  # OpenAlex ids of the seed works, and of the works they cite
 
 
@@ -75,7 +75,7 @@ def abstract(work):
 
 # --- sources ---------------------------------------------------------------
 
-def openalex(since, filter_=None, terms=None, limit=None):
+def openalex(since, filter_=None, terms=None):
     """Works published since `since`. With `terms`, OpenAlex's relevance-ranked search is
     re-checked locally so that only works whose title or abstract contains a term are kept."""
     filters = [f"from_publication_date:{since}"] + ([filter_] if filter_ else [])
@@ -91,9 +91,8 @@ def openalex(since, filter_=None, terms=None, limit=None):
     works = [w for w in data["results"] if w.get("type") in KEEP_TYPES and w.get("title")]
     if terms:
         works = [w for w in works if matches(f"{w['title']} {abstract(w)}", terms)]
-    if limit and len(works) > limit:
-        TRUNCATED.append(f"{params.get('search', filter_)}: {limit} of {len(works)}+")
-        works = works[:limit]
+    if data["meta"]["count"] > len(data["results"]) and not terms:
+        TRUNCATED.append(f"{filter_}: first {len(data['results'])} of {data['meta']['count']}")
     for work in works:
         source = (work.get("primary_location") or {}).get("source") or {}
         yield {
@@ -191,8 +190,8 @@ def reason(item):
 def collect():
     sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))
     today = dt.date.today()
-    since = (today - dt.timedelta(days=7)).isoformat()
-    week = dt.date.fromisoformat(since).strftime("%G-W%V")
+    since = (today - dt.timedelta(days=sources.get("days", 7))).isoformat()
+    week = (today - dt.timedelta(days=7)).strftime("%G-W%V")
     topics = [t for t in sources.get("topics", []) if t.get("status", "active") != "dormant"]
     terms = [term for t in topics for term in t["terms"]]
 
@@ -202,7 +201,7 @@ def collect():
         tasks.append(("Citations", "citations", lambda: openalex(since, cites)))
     limit = sources.get("max_per_topic", 20)
     for t in topics:
-        tasks.append((t["name"], t["id"], lambda t=t: openalex(since, terms=t["terms"], limit=limit)))
+        tasks.append((t["name"], t["id"], lambda t=t: openalex(since, terms=t["terms"]), limit))
     for a in sources.get("authors", []):
         tasks.append(("Authors", a["name"], lambda a=a: openalex(since, f"author.id:{a['openalex']}")))
     for j in sources.get("journals", []):
@@ -218,12 +217,17 @@ def collect():
         load_seeds(sources.get("seeds", []))
     except Exception as error:
         failed.append(f"seeds: {type(error).__name__}: {error}")
-    for section, label, thunk in tasks:
+    for section, label, thunk, *cap in tasks:
         try:
+            added = 0
             for item in thunk():
                 if item["link"] and item["link"] not in seen:
+                    if cap and added == cap[0]:
+                        TRUNCATED.append(f"{label}: {cap[0]} most relevant new matches kept")
+                        break
                     seen.add(item["link"])
                     sections.setdefault(section, []).append(item)
+                    added += 1
         except Exception as error:  # one broken source must not stop the run
             failed.append(f"{label}: {type(error).__name__}: {error}")
     for items in sections.values():
@@ -231,7 +235,7 @@ def collect():
     top = sorted((i for xs in sections.values() for i in xs if i["score"]), key=lambda i: -i["score"])
     highlights = top[: sources.get("highlights", 10)]
 
-    lines = [f"# {week}", "", f"Items published from {since} to {today}. Collected automatically; not curated.", ""]
+    lines = [f"# {week}", "", f"Items published from {since} to {today} and not listed in earlier weeks. Collected automatically; not curated.", ""]
     if highlights:
         lines += ["## Most related to the seeds", ""] + [line(i) for i in highlights] + [""]
     for section, items in sections.items():
@@ -239,7 +243,7 @@ def collect():
     if failed:
         lines += ["## Failed sources", ""] + [f"- {f}" for f in failed] + [""]
     if TRUNCATED:
-        lines += ["## Truncated topics", "", "More matches than max_per_topic; the most relevant were kept:", ""] + [f"- {q}" for q in TRUNCATED] + [""]
+        lines += ["## Truncated", "", "Sources with more matches than were kept:", ""] + [f"- {q}" for q in TRUNCATED] + [""]
     (ROOT / "weekly").mkdir(exist_ok=True)
     (ROOT / "weekly" / f"{week}.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -277,7 +281,7 @@ def page(week, since, today, sections):
 <title>research-feed {week}</title><link rel="alternate" type="application/rss+xml" href="feed.xml">
 <style>body{{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}}li{{margin:.5rem 0}}small{{color:#666}}</style>
 </head><body><h1>research-feed {week}</h1>
-<p>Items published from {since} to {today}. Collected automatically; not curated. <a href="feed.xml">RSS</a> · <a href="{REPO}">Source</a></p>
+<p>Items published from {since} to {today} and not listed in earlier weeks. Collected automatically; not curated. <a href="feed.xml">RSS</a> · <a href="{REPO}">Source</a></p>
 {body}<h2>Earlier weeks</h2><p>{archive}</p></body></html>
 """
 

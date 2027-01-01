@@ -13,7 +13,9 @@
 # Elsevier) refuse automated requests, which is why journals are collected through OpenAlex.
 
 citations = ["W7140871452"] # doi:10.1186/s40008-026-00373-w (Journal of Economic Structures, 2026)
-max_per_topic = 15         # most relevant matches kept per topic each week
+max_per_topic = 15         # most relevant new matches kept per topic each week
+days = 30                  # look back this far; OpenAlex often adds works weeks after their publication date,
+                           # and items already listed in the last eight weekly files are skipped
 
 # --- Seeds ----------------------------------------------------------------
 # Published works that define what "relevant" means. Each new OpenAlex item gets 3 points per
