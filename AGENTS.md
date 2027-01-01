@@ -31,13 +31,13 @@ All changes go in `sources.toml`; `collect.py` should not need editing.
 
 ## Grow the seeds
 
-`seeds` in `sources.toml` lists published works (DOIs) that define what is relevant. New items that cite them, or share references with them, are ranked first.
+`seeds` in `sources.toml` lists published works (DOIs) that define what is relevant. New items that cite them, or share references with them, are ranked first. Seeds are optional: delete `seeds`, `seeds_updated` and `highlights` and the feed still works, without the ranking.
 
 - Add the DOI of any item from the weekly file that the maintainer saved or read closely. This is how the ranking learns.
 - Remove seeds from interests that have gone dormant.
 - Keep the list to published works, roughly 20 to 60 of them. Unpublished or private material never goes here.
 - A reference manager can drive this. On each update (monthly here):
-  1. List the papers saved in the reference manager after `seeds_updated`.
+  1. List the papers saved in the reference manager after `seeds_updated`. Skip papers that an AI saved on the maintainer's behalf; mark those with a label, and let the maintainer remove the label once they have read the paper, which makes it eligible.
   2. Keep those whose DOI appears in a file in `weekly/` (that is, papers found through this feed).
   3. Append their DOIs to `seeds` with a short comment, set `seeds_updated` to today, and commit.
 
