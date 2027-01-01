@@ -139,9 +139,11 @@ def releases(repo, since):
 
 # --- output ----------------------------------------------------------------
 
-def seen_links(limit=8):
+def seen_links(week, limit=8):
+    """Links listed in earlier weekly files, so an item is reported only once."""
     links = set()
-    for path in sorted((ROOT / "weekly").glob("*.md"))[-limit:]:
+    earlier = [p for p in sorted((ROOT / "weekly").glob("*.md")) if p.stem != week]
+    for path in earlier[-limit:]:
         links.update(re.findall(r"\]\((\S+?)\)", path.read_text(encoding="utf-8")))
     return links
 
@@ -179,7 +181,7 @@ def collect():
         for repo in group["repos"]:
             tasks.append(("Releases", repo, lambda repo=repo: releases(repo, since)))
 
-    seen, sections, failed = seen_links(), {}, []
+    seen, sections, failed = seen_links(week), {}, []
     for section, label, thunk in tasks:
         try:
             for item in thunk():
