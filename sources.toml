@@ -22,6 +22,7 @@ max_per_topic = 15         # most relevant matches kept per topic each week
 # feed to teach it what you read (see AGENTS.md, "Grow the seeds").
 
 highlights = 10
+seeds_updated = "2027-01-01" # papers saved after this date are checked at the next seed update
 seeds = [
   "10.1186/s40008-026-00373-w",       # Uchida 2026, LQ methods by regression
   "10.15672/hujms.1866130",           # Bayesian-smoothed location quotients

@@ -36,7 +36,10 @@ All changes go in `sources.toml`; `collect.py` should not need editing.
 - Add the DOI of any item from the weekly file that the maintainer saved or read closely. This is how the ranking learns.
 - Remove seeds from interests that have gone dormant.
 - Keep the list to published works, roughly 20 to 60 of them. Unpublished or private material never goes here.
-- A reference manager can drive this: every few weeks, list the papers saved since the last update whose DOIs appear in `weekly/`, and add those DOIs.
+- A reference manager can drive this. On each update (monthly here):
+  1. List the papers saved in the reference manager after `seeds_updated`.
+  2. Keep those whose DOI appears in a file in `weekly/` (that is, papers found through this feed).
+  3. Append their DOIs to `seeds` with a short comment, set `seeds_updated` to today, and commit.
 
 ## Do not commit
 
