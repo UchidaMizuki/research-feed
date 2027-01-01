@@ -40,6 +40,7 @@ All changes go in `sources.toml`; `collect.py` should not need editing.
   1. List the papers saved in the reference manager after `seeds_updated`. Skip papers that an AI saved on the maintainer's behalf; mark those with a label, and let the maintainer remove the label once they have read the paper, which makes it eligible.
   2. Keep those whose DOI appears in a file in `weekly/` (that is, papers found through this feed).
   3. Append their DOIs to `seeds` with a short comment, set `seeds_updated` to today, and commit.
+  4. Record last month's numbers: export the library's DOIs with the date each was added and its publication date (`doi,added,published`) to a file outside the repository, run `python3 collect.py metrics <file>`, and commit `metrics.csv`. Never commit the export.
 
 ## Do not commit
 
