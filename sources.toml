@@ -98,7 +98,7 @@ terms = ['"empirical Bayes" shrinkage', '"empirical Bayes" estimator', '"small a
 id = "small-area-population"
 name = "Small-area population and employment projection"
 status = "active"
-terms = ['"population projection" regional', '"population projection" subnational', '"population projection" "small area"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration" Japan', '"interregional migration" Japan', 'migration "Markov chain"', '"employment projection"']
+terms = ['"population projection" regional', '"population projection" subnational', '"population projection" "small area"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration" Japan', '"interregional migration" Japan', 'migration "Markov chain" regional', '"employment projection"']
 
 [[topics]]
 id = "robust-outliers"
@@ -116,7 +116,7 @@ terms = ['"spatial computable general equilibrium"', '"quantitative spatial econ
 id = "regional-diversity-resilience"
 name = "Regional economic diversity and resilience"
 status = "warm"
-terms = ['"industrial diversification" region', '"related variety"', '"regional economic instability"', '"regional economic diversity"', '"employment instability"', '"industrial portfolio"']
+terms = ['"industrial diversification" region', '"related variety"', '"regional economic instability"', '"regional economic diversity"', '"industrial portfolio"']
 
 [[topics]]
 id = "transport-causal-effects"
