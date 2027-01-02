@@ -80,49 +80,49 @@ terms = ['trophic "input-output"', '"average propagation length"', 'upstreamness
 id = "interregional-trade"
 name = "Interregional trade and multiregional input-output estimation"
 status = "active"
-terms = ['"interregional trade"', '"multiregional input-output"', '"interregional input-output"', '"gravity-RAS"', '"trade flow estimation"', 'interregional "commodity flow"']
+terms = ['"interregional trade" estimat', '"interregional trade" "input-output"', '"interregional trade" gravity', '"multiregional input-output"', '"interregional input-output"', '"gravity-RAS"', '"trade flow estimation"', 'interregional "commodity flow"']
 
 [[topics]]
 id = "matrix-balancing-sam"
 name = "Matrix balancing, table updating and social accounting matrices"
 status = "active"
-terms = ['"RAS method"', 'RAS "input-output"', '"GRAS method"', 'biproportional', '"iterative proportional fitting"', '"matrix balancing"', '"social accounting matri"', '"supply and use table"']
+terms = ['"RAS method"', 'RAS "input-output"', '"GRAS method"', 'biproportional', '"iterative proportional fitting"', '"matrix balancing" "input-output"', '"social accounting matri"', '"supply and use table"']
 
 [[topics]]
 id = "empirical-bayes-small-area"
 name = "Empirical Bayes, Tweedie models and small area estimation"
 status = "active"
-terms = ['"empirical Bayes"', '"small area estimation"', 'Tweedie', '"James-Stein"', '"Poisson-gamma"', '"sparse contingency table"']
+terms = ['"empirical Bayes" shrinkage', '"empirical Bayes" estimator', '"small area estimation" "mixed model"', '"small area estimation" Fay-Herriot', '"small area estimation" "empirical best"', 'Tweedie', '"James-Stein"', '"Poisson-gamma"', '"sparse contingency table"']
 
 [[topics]]
 id = "small-area-population"
 name = "Small-area population and employment projection"
 status = "active"
-terms = ['"population projection"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration"', '"interregional migration"', 'migration "Markov chain"', '"employment projection"']
+terms = ['"population projection"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration" Japan', '"interregional migration" Japan', 'migration "Markov chain"', '"employment projection"']
 
 [[topics]]
 id = "robust-outliers"
 name = "Robust outlier detection"
 status = "warm"
-terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"median absolute deviation"', '"robust scale estimator"', '"false discovery rate" outlier']
+terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"robust scale estimator"', '"false discovery rate" outlier']
 
 [[topics]]
 id = "spatial-cge"
 name = "Spatial CGE and quantitative spatial economics"
 status = "warm"
-terms = ['"spatial computable general equilibrium"', '"quantitative spatial economics"', '"structural gravity"', '"new economic geography"', '"Eaton-Kortum"', 'iceberg "transport cost"']
+terms = ['"spatial computable general equilibrium"', '"quantitative spatial economics"', '"structural gravity" regional', '"structural gravity" intranational', '"new economic geography"', '"Eaton-Kortum"', 'iceberg "transport cost"']
 
 [[topics]]
 id = "regional-diversity-resilience"
 name = "Regional economic diversity and resilience"
 status = "warm"
-terms = ['"industrial diversification"', '"related variety"', '"regional resilience"', '"regional economic instability"', '"regional economic diversity"', '"employment instability"', '"industrial portfolio"']
+terms = ['"industrial diversification"', '"related variety"', '"regional economic instability"', '"regional economic diversity"', '"employment instability"', '"industrial portfolio"']
 
 [[topics]]
 id = "transport-causal-effects"
 name = "Causal effects of transport infrastructure on regions"
 status = "warm"
-terms = ['"staggered difference-in-differences" transport', '"synthetic control" transport', '"high-speed rail" population', '"transport infrastructure" regional']
+terms = ['"staggered difference-in-differences" transport', '"synthetic control" transport', '"high-speed rail" population', '"transport infrastructure" causal', '"transport infrastructure" "difference-in-differences"']
 
 [[topics]]
 id = "spatial-interaction-mobility"
@@ -182,7 +182,7 @@ openalex = "A5087101231"
 
 # --- Journals -------------------------------------------------------------
 # Collected through OpenAlex by source id; `feed` is only exported to feeds.opml.
-# Candidates not yet added: International Regional Science Review; Innovation and I-O Technique.
+# Candidates not yet added: Innovation and I-O Technique.
 
 [[journals]]
 name = "Economic Systems Research"
@@ -208,6 +208,14 @@ feed = "https://www.tandfonline.com/feed/rss/rsea20"
 name = "Journal of Regional Science"
 openalex = "S65528657"
 feed = "https://onlinelibrary.wiley.com/feed/14679787/most-recent"
+
+[[journals]]
+name = "International Regional Science Review"
+openalex = "S126936603"
+
+[[journals]]
+name = "Journal of Geographical Systems"
+openalex = "S144150890"
 
 [[journals]]
 name = "Studies in Regional Science"
@@ -317,6 +325,9 @@ repos = [
   "lrberge/fixest",
   "r-spatial/sf",
   "thomasp85/tidygraph",
+  "tidyverse/tidyr",
+  "r-lib/pillar",
+  "JohnCoene/echarts4r",
   "r-lib/vctrs",
   "r-lib/rlang",
   "tidyverse/dplyr",

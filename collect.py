@@ -25,6 +25,8 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = Path(__file__).parent
 REPO = "https://github.com/UchidaMizuki/research-feed"
 KEEP_TYPES = {"article", "preprint", "review", "book-chapter", "book", "report", "dissertation"}
+NOTICE = ("Collected automatically; nobody has checked these items. "
+          '"Most related to the seeds" is ranked only by citation links to the seed papers, not by quality.')
 TRUNCATED = []  # sources with more new matches than max_per_topic, or more than one page
 SEEDS, SEED_REFS = set(), set()  # OpenAlex ids of the seed works, and of the works they cite
 
@@ -214,7 +216,7 @@ def collect():
         for repo in group["repos"]:
             tasks.append(("Releases", repo, lambda repo=repo: releases(repo, since)))
 
-    seen, sections, failed = seen_links(week), {}, []
+    seen, titles, sections, failed = seen_links(week), set(), {}, []
     try:
         load_seeds(sources.get("seeds", []))
     except Exception as error:
@@ -223,11 +225,13 @@ def collect():
         try:
             added = 0
             for item in thunk():
-                if item["link"] and item["link"] not in seen:
+                title = re.sub(r"\W+", "", item["title"].lower())  # a preprint and its article share a title
+                if item["link"] and item["link"] not in seen and title not in titles:
                     if cap and added == cap[0]:
                         TRUNCATED.append(f"{label}: {cap[0]} most relevant new matches kept")
                         break
                     seen.add(item["link"])
+                    titles.add(title)
                     sections.setdefault(section, []).append(item)
                     added += 1
         except Exception as error:  # one broken source must not stop the run
@@ -236,11 +240,12 @@ def collect():
         items.sort(key=lambda i: -i["score"])  # stable: ties keep the source's order
     top = sorted((i for xs in sections.values() for i in xs if i["score"]), key=lambda i: -i["score"])
     highlights = top[: sources.get("highlights", 10)]
+    picked = {id(i) for i in highlights}  # each item is listed once: top items only under "Most related"
+    shown = {"Most related to the seeds": highlights} if highlights else {}
+    shown.update({s: rest for s, xs in sections.items() if (rest := [i for i in xs if id(i) not in picked])})
 
-    lines = [f"# {week}", "", f"Items published from {since} to {today} and not listed in earlier weeks. Collected automatically; not curated.", ""]
-    if highlights:
-        lines += ["## Most related to the seeds", ""] + [line(i) for i in highlights] + [""]
-    for section, items in sections.items():
+    lines = [f"# {week}", "", f"Items published from {since} to {today} and not listed in earlier weeks. {NOTICE}", ""]
+    for section, items in shown.items():
         lines += [f"## {section}", ""] + [line(i) for i in items] + [""]
     if failed:
         lines += ["## Failed sources", ""] + [f"- {f}" for f in failed] + [""]
@@ -254,17 +259,16 @@ def collect():
         f"<item><title>{escape(i['title'])}</title><link>{escape(i['link'])}</link>"
         f"<guid>{escape(i['link'])}</guid><category>{escape(s)}</category>"
         f"<description>{escape(line(i))}</description></item>"
-        for s, xs in sections.items() for i in xs
+        for s, xs in shown.items() for i in xs
     ]
     rss = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
         f"<title>research-feed</title><link>{REPO}</link>"
-        f"<description>Weekly research items, {week}</description><lastBuildDate>{now}</lastBuildDate>"
+        f"<description>Weekly research items, {week}. {escape(NOTICE)}</description><lastBuildDate>{now}</lastBuildDate>"
         + "".join(items) + "</channel></rss>\n"
     )
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "feed.xml").write_text(rss, encoding="utf-8")
-    shown = {"Most related to the seeds": highlights, **sections} if highlights else sections
     (ROOT / "docs" / "index.html").write_text(page(week, since, today, shown), encoding="utf-8")
     print(f"{week}: {sum(map(len, sections.values()))} items, {len(failed)} failed sources")
     Path(os.environ.get("GITHUB_OUTPUT", os.devnull)).open("a").write(f"week={week}\n")
@@ -283,7 +287,7 @@ def page(week, since, today, sections):
 <title>research-feed {week}</title><link rel="alternate" type="application/rss+xml" href="feed.xml">
 <style>body{{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}}li{{margin:.5rem 0}}small{{color:#666}}</style>
 </head><body><h1>research-feed {week}</h1>
-<p>Items published from {since} to {today} and not listed in earlier weeks. Collected automatically; not curated. <a href="feed.xml">RSS</a> · <a href="{REPO}">Source</a></p>
+<p>Items published from {since} to {today} and not listed in earlier weeks. {escape(NOTICE)} <a href="feed.xml">RSS</a> · <a href="{REPO}">Source</a></p>
 {body}<h2>Earlier weeks</h2><p>{archive}</p></body></html>
 """
 
