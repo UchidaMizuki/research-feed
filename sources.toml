@@ -86,7 +86,7 @@ terms = ['"interregional trade" estimat', '"interregional trade" "input-output"'
 id = "matrix-balancing-sam"
 name = "Matrix balancing, table updating and social accounting matrices"
 status = "active"
-terms = ['"RAS method"', 'RAS "input-output"', '"GRAS method"', 'biproportional', '"iterative proportional fitting"', '"matrix balancing" "input-output"', '"social accounting matri"', '"supply and use table"']
+terms = ['"RAS method"', '"GRAS method"', 'biproportional', '"iterative proportional fitting" matri', '"iterative proportional fitting" table', '"matrix balancing" "input-output"', '"social accounting matri"', '"supply and use table"']
 
 [[topics]]
 id = "empirical-bayes-small-area"
@@ -98,13 +98,13 @@ terms = ['"empirical Bayes" shrinkage', '"empirical Bayes" estimator', '"small a
 id = "small-area-population"
 name = "Small-area population and employment projection"
 status = "active"
-terms = ['"population projection"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration" Japan', '"interregional migration" Japan', 'migration "Markov chain"', '"employment projection"']
+terms = ['"population projection" regional', '"population projection" subnational', '"population projection" "small area"', '"Hamilton-Perry"', '"cohort change ratio"', '"cohort component"', '"internal migration" Japan', '"interregional migration" Japan', 'migration "Markov chain"', '"employment projection"']
 
 [[topics]]
 id = "robust-outliers"
 name = "Robust outlier detection"
 status = "warm"
-terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"robust scale estimator"', '"false discovery rate" outlier']
+terms = ['"outlier detection" "robust statistics"', '"generalized ESD"', '"robust scale estimator"', '"outlier detection" "false discovery"']
 
 [[topics]]
 id = "spatial-cge"
@@ -116,7 +116,7 @@ terms = ['"spatial computable general equilibrium"', '"quantitative spatial econ
 id = "regional-diversity-resilience"
 name = "Regional economic diversity and resilience"
 status = "warm"
-terms = ['"industrial diversification"', '"related variety"', '"regional economic instability"', '"regional economic diversity"', '"employment instability"', '"industrial portfolio"']
+terms = ['"industrial diversification" region', '"related variety"', '"regional economic instability"', '"regional economic diversity"', '"employment instability"', '"industrial portfolio"']
 
 [[topics]]
 id = "transport-causal-effects"
